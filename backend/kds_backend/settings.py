@@ -35,7 +35,7 @@ ALLOWED_HOSTS = os.getenv(
 # Application definition
 # ---------------------------------------------------------------------------
 INSTALLED_APPS = [
-    # 'daphne' must be listed first so that `manage.py runserver` transparently
+    # 'daphne' must be listed first so that manage.py runserver transparently
     # serves both HTTP and WebSocket traffic through ASGI during development.
     'daphne',
 
@@ -93,22 +93,13 @@ WSGI_APPLICATION = 'kds_backend.wsgi.application'
 ASGI_APPLICATION = 'kds_backend.asgi.application'
 
 # ---------------------------------------------------------------------------
-# Database (SQLite by default - easily swappable for MySQL later)
+# Database
 # ---------------------------------------------------------------------------
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
-    # To migrate to MySQL later, replace with:
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.mysql',
-    #     'NAME': os.getenv('MYSQL_DB'),
-    #     'USER': os.getenv('MYSQL_USER'),
-    #     'PASSWORD': os.getenv('MYSQL_PASSWORD'),
-    #     'HOST': os.getenv('MYSQL_HOST', 'localhost'),
-    #     'PORT': os.getenv('MYSQL_PORT', '3306'),
-    # }
 }
 
 # ---------------------------------------------------------------------------
@@ -117,17 +108,31 @@ DATABASES = {
 AUTH_USER_MODEL = 'accounts.User'
 
 AUTH_PASSWORD_VALIDATORS = [
-    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 6}},
-    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 6},
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'
+    },
 ]
 
 # ---------------------------------------------------------------------------
 # Internationalization
 # ---------------------------------------------------------------------------
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = os.getenv('DJANGO_TIME_ZONE', 'Asia/Kolkata')
+
+TIME_ZONE = os.getenv(
+    'DJANGO_TIME_ZONE',
+    'Asia/Kolkata'
+)
+
 USE_I18N = True
 USE_TZ = True
 
@@ -136,12 +141,16 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+STATICFILES_STORAGE = (
+    "whitenoise.storage.CompressedManifestStaticFilesStorage"
+)
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 # ---------------------------------------------------------------------------
 # Django REST Framework
 # ---------------------------------------------------------------------------
@@ -150,36 +159,49 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
+
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
-    'DEFAULT_PAGINATION_CLASS': 'kds_backend.pagination.StandardResultsPagination',
+
+    'DEFAULT_PAGINATION_CLASS': (
+        'kds_backend.pagination.StandardResultsPagination'
+    ),
+
     'PAGE_SIZE': 50,
+
     'DATETIME_FORMAT': '%Y-%m-%dT%H:%M:%S%z',
 }
 
 # ---------------------------------------------------------------------------
-# CORS (allow the React dev server / production frontend to call the API)
+# CORS
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = os.getenv(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:5173,http://127.0.0.1:5173'
+    'http://localhost:5173,http://127.0.0.1:5173,https://kds-frontend-87ky.onrender.com'
 ).split(',')
 
 CORS_ALLOW_CREDENTIALS = True
 
+# ---------------------------------------------------------------------------
+# CSRF Trusted Origins
+# ---------------------------------------------------------------------------
 CSRF_TRUSTED_ORIGINS = os.getenv(
-    "CSRF_TRUSTED_ORIGINS",
-    "https://kds-backend-y15d.onrender.com"
-).split(",")
+    'CSRF_TRUSTED_ORIGINS',
+    'https://kds-backend-y15d.onrender.com,https://kds-frontend-87ky.onrender.com'
+).split(',')
 
 # ---------------------------------------------------------------------------
-# Django Channels - WebSocket channel layer (Redis backed)
+# Django Channels - WebSocket channel layer
 # ---------------------------------------------------------------------------
-REDIS_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0')
+REDIS_URL = os.getenv(
+    'REDIS_URL',
+    'redis://127.0.0.1:6379/0'
+)
 
 CHANNEL_LAYERS = {
     'default': {
@@ -190,6 +212,7 @@ CHANNEL_LAYERS = {
     },
 }
 
-# Name of the WebSocket group that broadcasts live order updates to the
-# Kitchen Display Screen(s).
+# ---------------------------------------------------------------------------
+# Kitchen Display System WebSocket group
+# ---------------------------------------------------------------------------
 KITCHEN_UPDATES_GROUP = 'kitchen_updates'
